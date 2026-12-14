@@ -6,6 +6,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KasirKu — Modern POS</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ 
+<script>
+/* KONFIGURASI SUPABASE */
+const SUPABASE_URL = "https://cobcmtsbjuljskzmbhfb.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_NjA9A6S7WOx1RwtfjBmZBw_zaT9RU5Y";
+
+const db = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+/* KODE KASIR LAINNYA TETAP DI BAWAH SINI */
+</script>
+
 <style>
 :root{--bg:#0b0d12;--panel:#121620;--line:#252d3b;--muted:#8993a5;--text:#f4f6fb;--accent:#8b7cff;--green:#35c98a;--red:#ff6b78}
 *{box-sizing:border-box}
