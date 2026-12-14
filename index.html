@@ -1,489 +1,396 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KasirKu — Modern POS</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KasirKu - Modern POS</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
- 
-<script>
-const SUPABASE_URL = "https://cobcmtsbjuljskzmbhfb.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_NjA9A6S7WOx1RwtfjBmZBw_zaT9RU5Y";
-
-const db = supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
-);
-
-/* KODE KASIR LAINNYA TETAP DI BAWAH SINI */
-</script>
-
 <style>
-:root{--bg:#0b0d12;--panel:#121620;--line:#252d3b;--muted:#8993a5;--text:#f4f6fb;--accent:#8b7cff;--green:#35c98a;--red:#ff6b78}
+:root {
+  --bg:#090c12;
+  --panel:#131923;
+  --card:#1b2430;
+  --border:#293444;
+  --text:#f5f7fa;
+  --muted:#94a3b8;
+  --green:#a3e635;
+  --red:#fb7185;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,Arial}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
 button,input,select{font:inherit}
-button{cursor:pointer;color:inherit;border:0}
-.hidden{display:none!important}
-.app{min-height:100vh;display:grid;grid-template-columns:220px 1fr}
-.sidebar{background:#0e1118;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:28px}
-.brand{font-size:18px;font-weight:800;letter-spacing:.5px}
-.brand span{display:inline-grid;place-items:center;background:linear-gradient(135deg,#a79cff,#6655e9);width:38px;height:38px;border-radius:12px;margin-right:9px}
-.navlabel{font-size:10px;color:#657084;letter-spacing:1.5px;margin:0 10px 8px}
-.nav button{display:block;width:100%;text-align:left;background:transparent;padding:12px;border-radius:10px;color:#aab3c2;margin:4px 0}
-.nav button.active,.nav button:hover{background:#211f37;color:#c9c2ff}
-.sidefoot{margin-top:auto;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px;color:var(--muted);font-size:12px}
-main{padding:26px;min-width:0}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:12px}
-.eyebrow{color:var(--muted);font-size:11px}
-.top h1{font-size:25px;margin:4px 0}
-.user{display:flex;align-items:center;gap:10px;color:#cbd2df}
-.content{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;align-items:start}
-.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
-.head h2{font-size:17px;margin:0}
-.muted{color:var(--muted);font-size:12px}
-.searchrow{display:flex;gap:9px;margin-bottom:14px}
-.searchrow input,.searchrow select,.customer input,.payselect{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px;outline:none}
-.searchrow input{flex:1;min-width:0}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}
-.chip{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 13px;color:#aab3c2}
-.chip.active{background:#292442;color:#c9c2ff;border-color:#51478c}
-.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.product{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;min-width:0}
-.product:hover{border-color:#6559a9;transform:translateY(-1px)}
-.product:disabled{opacity:.4}
-.art{height:88px;border-radius:10px;background:linear-gradient(135deg,#28243f,#191e2b);display:grid;place-items:center;font-size:38px;margin-bottom:10px}
-.pname{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:6px}
-.price{color:#c3bbff;font-weight:800;margin-top:8px}
-.cart{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;position:sticky;top:16px}
-.carthead{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:13px}
-.carthead h2{font-size:17px;margin:0}
-.count{background:#292442;color:#c9c2ff;border-radius:8px;padding:4px 8px;font-size:11px}
-.customer{margin:14px 0}
-.customer label,.paylabel{display:block;color:var(--muted);font-size:10px;margin-bottom:7px}
-.customer input{width:100%}
-.items{min-height:130px;max-height:300px;overflow:auto}
-.empty{text-align:center;color:#697487;padding:45px 8px}
-.item{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid #222a36}
-.iname{font-weight:650}
-.iprice{font-size:11px;color:var(--muted);margin-top:3px}
-.qty{display:flex;align-items:center;gap:8px;margin-top:7px}
-.qty button{background:#252b39;border-radius:6px;width:23px;height:23px}
-.remove{background:none;color:#7e899a}
-.summary{border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
-.sum{display:flex;justify-content:space-between;margin:9px 0;color:#a6afbe}
-.sum.total{font-size:17px;font-weight:800;color:white}
-.payselect{width:100%}
-.checkout,.primary{width:100%;background:linear-gradient(135deg,#9588ff,#6958e8);padding:13px;border-radius:10px;font-weight:800;margin-top:13px}
-.checkout:disabled{opacity:.35;cursor:not-allowed}
-.btn{background:var(--panel);border:1px solid var(--line);padding:9px 12px;border-radius:9px}
-.toast{position:fixed;right:20px;bottom:20px;background:#202938;border:1px solid #39465b;padding:13px 16px;border-radius:10px;display:none;z-index:9}
-.toast.show{display:block}
-.loginwrap{min-height:100vh;display:grid;place-items:center;padding:20px}
-.loginbox{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:25px}
-.loginbox h1{margin:0 0 6px}
-.loginbox p{color:var(--muted);font-size:13px}
-.loginbox input{width:100%;padding:12px;background:#0e121a;border:1px solid var(--line);border-radius:9px;color:white;margin:7px 0 12px}
-.loginbox button{width:100%;padding:12px;border-radius:9px;background:var(--accent);font-weight:700}
-.error{color:#ff8790;min-height:20px;font-size:12px}
-.history{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin-top:20px;overflow:auto}
-.history table{width:100%;border-collapse:collapse;min-width:500px}
-.history th,.history td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:12px}
-.history th{color:var(--muted)}
-@media(max-width:1050px){.content{grid-template-columns:minmax(0,1fr) 320px}.products{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.app{display:block}.sidebar{display:none}main{padding:17px 13px}.content{grid-template-columns:1fr}.cart{position:static}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.top h1{font-size:21px}}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:230px;background:#101620;border-right:1px solid var(--border);padding:25px 16px;flex-shrink:0}
+.logo{font-size:24px;font-weight:900;margin-bottom:40px}
+.logo span{color:var(--green)}
+.nav{display:grid;gap:10px}
+.nav button{background:none;color:var(--muted);padding:14px;text-align:left;border-radius:10px}
+.nav button.active,.nav button:hover{background:#222d3b;color:var(--green)}
+.main{padding:28px;flex:1;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:12px}
+h1{font-size:26px;margin:0 0 7px}
+.muted{color:var(--muted);font-size:13px}
+.user{background:var(--panel);border:1px solid var(--border);padding:12px;border-radius:10px;font-size:12px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px}
+h3{margin:0 0 18px}
+.search,.field input,.field select,.login-box input{width:100%;padding:13px;background:var(--card);border:1px solid var(--border);border-radius:9px;color:white;outline:none}
+.categories{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.category{border:0;border-radius:20px;padding:9px 15px;background:var(--card);color:var(--muted)}
+.category.active{background:var(--green);color:#111;font-weight:bold}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:13px}
+.product{background:var(--card);border:1px solid var(--border);padding:15px;border-radius:13px;color:white;text-align:left}
+.product:hover{border-color:var(--green)}
+.emoji{font-size:32px;margin-bottom:12px}
+.product strong{display:block;margin-bottom:7px}
+.price{color:var(--green);font-weight:bold;margin-top:10px}
+.stock{font-size:11px;color:var(--muted);margin-top:7px}
+.cart{height:max-content;position:sticky;top:20px}
+.cart-list{max-height:300px;overflow:auto}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);gap:8px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:26px;height:26px;border:0;border-radius:6px;background:#303d4d;color:white}
+.field{margin-top:14px}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.total{display:flex;justify-content:space-between;padding:20px 0;font-size:18px;font-weight:bold}
+.total strong{color:var(--green)}
+.checkout,.login-btn{width:100%;padding:14px;background:var(--green);border:0;border-radius:10px;color:#111;font-weight:900}
+.checkout:disabled{opacity:.5;cursor:not-allowed}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.page{display:none}
+.page.active{display:block}
+.history-row{display:flex;justify-content:space-between;gap:10px;padding:15px 0;border-bottom:1px solid var(--border)}
+.login-screen{position:fixed;inset:0;background:var(--bg);z-index:10;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{width:100%;max-width:390px;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:28px}
+.login-box h2{font-size:28px;margin-top:0}
+.login-box label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px}
+.login-box input{margin-bottom:5px}
+.login-btn{margin-top:18px}
+.error{color:var(--red);font-size:13px;margin-top:13px}
+.logout{margin-top:20px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.cart{position:static}}
+@media(max-width:600px){
+.sidebar{width:65px;padding:15px 6px}
+.logo{font-size:16px;overflow:hidden}
+.nav button{font-size:0;text-align:center;padding:13px 4px}
+.nav button:first-letter{font-size:18px}
+.main{padding:14px}
+.panel{padding:14px}
+.products{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
 
-<section id="loginView" class="loginwrap">
- <div class="loginbox">
-  <div class="brand"><span>K</span>KASIRKU</div>
-  <h1 style="margin-top:22px">Masuk ke kasir</h1>
-  <p>Gunakan akun Supabase yang sudah dibuat oleh admin.</p>
-  <form id="loginForm">
-   <label class="muted">EMAIL</label>
-   <input id="email" type="email" required placeholder="nama@email.com">
-   <label class="muted">PASSWORD</label>
-   <input id="password" type="password" required placeholder="Password">
-   <button type="submit">Masuk</button>
-   <div class="error" id="loginError"></div>
-  </form>
+<div class="login-screen" id="loginScreen">
+ <div class="login-box">
+  <h2>☕ KASIR<span style="color:var(--green)">KU</span></h2>
+  <p class="muted">Silakan masuk ke sistem kasir</p>
+  <label>Email</label>
+  <input id="email" type="email" placeholder="Masukkan email">
+  <label>Password</label>
+  <input id="password" type="password" placeholder="Masukkan password">
+  <button class="login-btn" id="loginBtn" onclick="login()">MASUK</button>
+  <div class="error" id="loginError"></div>
  </div>
-</section>
+</div>
 
-<div id="appView" class="app hidden">
+<div class="app">
  <aside class="sidebar">
-  <div class="brand"><span>K</span>KASIRKU</div>
-  <div>
-   <div class="navlabel">MENU UTAMA</div>
-   <nav class="nav">
-    <button class="active">▦ Kasir</button>
-    <button onclick="loadHistory()">◷ Riwayat Transaksi</button>
-   </nav>
-  </div>
-  <div class="sidefoot">
-   DATABASE ONLINE<br>
-   <span style="color:var(--green)">● Terhubung ke Supabase</span>
+  <div class="logo">☕ KASIR<span>KU</span></div>
+  <div class="nav">
+   <button class="active" onclick="showPage('kasir',this)">🛒 Kasir</button>
+   <button onclick="showPage('riwayat',this)">📋 Riwayat</button>
+   <button onclick="logout()">🚪 Keluar</button>
   </div>
  </aside>
 
- <main>
-  <header class="top">
+ <main class="main">
+  <div class="top">
    <div>
-    <div class="eyebrow">WORKSPACE / PENJUALAN</div>
-    <h1>Kasir Penjualan</h1>
+    <h1 id="pageTitle">Kasir</h1>
+    <div class="muted">Modern Point Of Sale</div>
    </div>
-   <div class="user">
-    <span id="userEmail"></span>
-    <button class="btn" onclick="logout()">Keluar</button>
-   </div>
-  </header>
-
-  <div class="content">
-   <section>
-    <div class="head">
-     <div>
-      <h2>Pilih Produk</h2>
-      <div class="muted">Produk dan stok dari database online</div>
-     </div>
-     <button class="btn" onclick="loadProducts()">↻ Muat ulang</button>
-    </div>
-
-    <div class="searchrow">
-     <input id="search" placeholder="Cari nama produk..." oninput="renderProducts()">
-     <select id="sort" onchange="renderProducts()">
-      <option value="default">Urutkan</option>
-      <option value="name">Nama A-Z</option>
-      <option value="price">Harga terendah</option>
-     </select>
-    </div>
-
-    <div id="categories" class="chips"></div>
-    <div id="products" class="products"></div>
-
-    <section class="history hidden" id="historyPanel">
-     <div class="head">
-      <h2>Riwayat Transaksi</h2>
-      <button class="btn" onclick="loadHistory()">Muat ulang</button>
-     </div>
-     <div id="historyContent"></div>
-    </section>
-   </section>
-
-   <aside class="cart">
-    <div class="carthead">
-     <h2>Keranjang</h2>
-     <span class="count" id="cartCount">0 ITEM</span>
-    </div>
-
-    <div class="customer">
-     <label>NAMA PELANGGAN (OPSIONAL)</label>
-     <input id="customer" placeholder="Nama pelanggan">
-    </div>
-
-    <div class="items" id="cartItems">
-     <div class="empty">Keranjang masih kosong.</div>
-    </div>
-
-    <div class="summary">
-     <div class="sum"><span>Subtotal</span><b id="subtotal">Rp0</b></div>
-     <div class="sum"><span>Pajak</span><b>Rp0</b></div>
-     <div class="sum total"><span>Total</span><span id="total">Rp0</span></div>
-
-     <label class="paylabel">METODE PEMBAYARAN</label>
-     <select id="payment" class="payselect">
-      <option>Tunai</option>
-      <option>QRIS</option>
-      <option>Transfer Bank</option>
-      <option>Debit</option>
-     </select>
-
-     <button id="checkout" class="checkout" onclick="checkout()" disabled>
-      Proses Pembayaran →
-     </button>
-    </div>
-   </aside>
+   <div class="user" id="userEmail">KasirKu</div>
   </div>
+
+  <section class="page active" id="kasir">
+   <div class="layout">
+    <div class="panel">
+     <h3>Daftar Menu</h3>
+     <input class="search" id="search" placeholder="Cari menu..." oninput="renderProducts()">
+     <div class="categories" id="categories"></div>
+     <div class="products" id="products"><div class="empty">Memuat menu...</div></div>
+    </div>
+
+    <div class="panel cart">
+     <h3>Keranjang Pesanan</h3>
+     <div class="cart-list" id="cartList"><div class="empty">Belum ada pesanan</div></div>
+     <div class="field">
+      <label>Nama pelanggan</label>
+      <input id="customer" placeholder="Nama pelanggan">
+     </div>
+     <div class="field">
+      <label>Pembayaran</label>
+      <select id="payment">
+       <option value="cash">Tunai</option>
+       <option value="qris">QRIS</option>
+       <option value="transfer">Transfer</option>
+      </select>
+     </div>
+     <div class="total"><span>Total</span><strong id="total">Rp 0</strong></div>
+     <button class="checkout" id="checkoutBtn" onclick="checkout()" disabled>PROSES PEMBAYARAN</button>
+    </div>
+   </div>
+  </section>
+
+  <section class="page" id="riwayat">
+   <div class="panel">
+    <h3>Riwayat Transaksi</h3>
+    <div id="historyList"><div class="empty">Memuat riwayat...</div></div>
+   </div>
+  </section>
  </main>
 </div>
 
-<div id="toast" class="toast"></div>
-
 <script>
-// GANTI DENGAN DATA PROJECT SUPABASE KAMU
-const SUPABASE_URL = "https://GANTI-PROJECT-REF.supabase.co";
-const SUPABASE_ANON_KEY = "GANTI-DENGAN-PUBLISHABLE-KEY-ATAU-ANON-KEY";
+/* KONFIGURASI SUPABASE */
+const SUPABASE_URL = "https://cobcmtsbjuljskzmbhfb.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_NjA9A6S7WOx1RwtfjBmZBw_zaT9RU5Y";
 
-const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_ANON_KEY
-);
+const db = supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
-let products = [];
-let cart = [];
-let category = "Semua";
-let session = null;
+let products=[];
+let categories=[];
+let cart=[];
+let activeCategory="Semua";
+let busy=false;
 
-const money = n => "Rp" + Number(n).toLocaleString("id-ID");
-const $ = id => document.getElementById(id);
+const rupiah=n=>new Intl.NumberFormat("id-ID",{
+ style:"currency",currency:"IDR",maximumFractionDigits:0
+}).format(n||0);
 
-function toast(msg){
- $("toast").textContent = msg;
- $("toast").classList.add("show");
- setTimeout(()=>$("toast").classList.remove("show"),2600);
-}
-
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
+function safe(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
 
-async function init(){
- const {data:{session:s}} = await db.auth.getSession();
- session = s;
- showApp(!!session);
+async function login(){
+ if(busy)return;
+ busy=true;
+ const btn=document.getElementById("loginBtn");
+ const error=document.getElementById("loginError");
+ btn.disabled=true;
+ btn.textContent="MEMERIKSA...";
+ error.textContent="";
 
- db.auth.onAuthStateChange((_event,newSession)=>{
-  session = newSession;
-  showApp(!!session);
- });
-}
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
 
-function showApp(logged){
- $("loginView").classList.toggle("hidden",logged);
- $("appView").classList.toggle("hidden",!logged);
+ if(!email||!password){
+  error.textContent="Email dan password wajib diisi.";
+  busy=false;btn.disabled=false;btn.textContent="MASUK";return;
+ }
 
- if(logged){
-  $("userEmail").textContent = session.user.email;
-  loadProducts();
+ try{
+  const {data,error:err}=await db.auth.signInWithPassword({email,password});
+  if(err)throw err;
+  await enterApp(data.user);
+ }catch(e){
+  error.textContent=e.message;
+ }finally{
+  busy=false;btn.disabled=false;btn.textContent="MASUK";
  }
 }
 
-$("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();
- $("loginError").textContent = "Memeriksa akun...";
+async function enterApp(user){
+ document.getElementById("loginScreen").style.display="none";
+ document.getElementById("userEmail").textContent=user.email;
+ await loadProducts();
+ await loadHistory();
+}
 
- const {error} = await db.auth.signInWithPassword({
-  email:$("email").value,
-  password:$("password").value
- });
-
- $("loginError").textContent = error ? error.message : "";
-});
+async function checkSession(){
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  if(data.session)await enterApp(data.session.user);
+ }catch(e){
+  document.getElementById("loginError").textContent=e.message;
+ }
+}
 
 async function logout(){
  await db.auth.signOut();
- cart = [];
+ location.reload();
 }
 
 async function loadProducts(){
- const {data,error} = await db
-  .from("products")
+ const el=document.getElementById("products");
+ el.innerHTML='<div class="empty">Memuat menu...</div>';
+
+ const {data,error}=await db.from("products")
   .select("id,name,price,stock,emoji,category_id,categories(name)")
   .eq("is_active",true)
   .order("name");
 
- if(error) return toast("Gagal memuat produk: "+error.message);
+ if(error){
+  el.innerHTML='<div class="empty">Gagal memuat menu: '+safe(error.message)+'</div>';
+  return;
+ }
 
- products = (data||[]).map(p=>({
-  ...p,
-  category:p.categories?.name||"Lainnya"
- }));
-
+ products=data||[];
+ categories=["Semua",...new Set(products.map(p=>p.categories?.name).filter(Boolean))];
  renderCategories();
  renderProducts();
- renderCart();
 }
 
 function renderCategories(){
- const cats = ["Semua",...new Set(products.map(p=>p.category))];
-
- $("categories").innerHTML = cats.map(c=>`
-  <button class="chip ${c===category?"active":""}"
-   onclick="setCategory('${escapeHTML(c)}')">
-   ${escapeHTML(c)}
-  </button>
- `).join("");
+ document.getElementById("categories").innerHTML=categories.map(c=>
+  `<button class="category ${activeCategory===c?'active':''}" onclick="setCategory('${safe(c)}')">${safe(c)}</button>`
+ ).join("");
 }
 
 function setCategory(c){
- category = c;
+ activeCategory=c;
  renderCategories();
  renderProducts();
 }
 
 function renderProducts(){
- let q = $("search").value.toLowerCase();
-
- let list = products.filter(p=>
-  (category==="Semua"||p.category===category) &&
-  p.name.toLowerCase().includes(q)
+ const search=document.getElementById("search").value.toLowerCase();
+ const list=products.filter(p=>
+  p.name.toLowerCase().includes(search)&&
+  (activeCategory==="Semua"||p.categories?.name===activeCategory)
  );
 
- if($("sort").value==="name")
-  list.sort((a,b)=>a.name.localeCompare(b.name));
-
- if($("sort").value==="price")
-  list.sort((a,b)=>a.price-b.price);
-
- $("products").innerHTML = list.map(p=>`
-  <button class="product" onclick="add(${p.id})" ${p.stock<1?"disabled":""}>
-   <div class="art">${escapeHTML(p.emoji||"📦")}</div>
-   <div class="pname">${escapeHTML(p.name)}</div>
-   <div class="meta">
-    <span>${escapeHTML(p.category)}</span>
-    <span>Stok: ${p.stock}</span>
-   </div>
-   <div class="price">${money(p.price)}</div>
+ document.getElementById("products").innerHTML=list.length?list.map(p=>`
+  <button class="product" onclick="addToCart('${p.id}')" ${p.stock<=0?'disabled':''}>
+   <div class="emoji">${safe(p.emoji||"☕")}</div>
+   <strong>${safe(p.name)}</strong>
+   <small class="muted">${safe(p.categories?.name||"Menu")}</small>
+   <div class="price">${rupiah(p.price)}</div>
+   <div class="stock">Stok: ${p.stock}</div>
   </button>
- `).join("") || '<div class="empty">Produk tidak ditemukan.</div>';
+ `).join(""):'<div class="empty">Menu tidak ditemukan</div>';
 }
 
-function add(id){
- const p = products.find(x=>x.id===id);
- const item = cart.find(x=>x.id===id);
-
- if(!p||p.stock<1) return toast("Stok habis");
- if(item&&item.qty>=p.stock) return toast("Jumlah melebihi stok");
-
- item ? item.qty++ : cart.push({id,qty:1});
+function addToCart(id){
+ const p=products.find(x=>x.id===id);
+ if(!p||p.stock<=0)return alert("Stok habis");
+ let item=cart.find(x=>x.id===id);
+ if(item){
+  if(item.qty>=p.stock)return alert("Stok tidak mencukupi");
+  item.qty++;
+ }else{
+  cart.push({id:p.id,name:p.name,price:p.price,qty:1});
+ }
  renderCart();
 }
 
-function change(id,d){
- const x = cart.find(i=>i.id===id);
- const p = products.find(i=>i.id===id);
-
- if(!x) return;
- if(d>0&&x.qty>=p.stock) return toast("Stok tidak mencukupi");
-
- x.qty += d;
-
- if(x.qty<=0)
-  cart = cart.filter(i=>i.id!==id);
-
+function changeQty(id,n){
+ const item=cart.find(x=>x.id===id);
+ const p=products.find(x=>x.id===id);
+ if(!item||!p)return;
+ if(item.qty+n>p.stock)return alert("Stok tidak mencukupi");
+ item.qty+=n;
+ if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
  renderCart();
 }
 
 function renderCart(){
- const count = cart.reduce((s,x)=>s+x.qty,0);
-
- const total = cart.reduce((s,x)=>
-  s+x.qty*products.find(p=>p.id===x.id).price,0
- );
-
- $("cartCount").textContent = count+" ITEM";
- $("subtotal").textContent = money(total);
- $("total").textContent = money(total);
- $("checkout").disabled = !cart.length;
-
- $("cartItems").innerHTML = cart.length ? cart.map(x=>{
-  const p = products.find(i=>i.id===x.id);
-
-  return `
-   <div class="item">
-    <div>
-     <div class="iname">${escapeHTML(p.name)}</div>
-     <div class="iprice">${money(p.price)} / item</div>
-     <div class="qty">
-      <button onclick="change(${p.id},-1)">−</button>
-      <span>${x.qty}</span>
-      <button onclick="change(${p.id},1)">+</button>
-     </div>
-    </div>
-    <button class="remove" onclick="change(${p.id},-${x.qty})">×</button>
+ const el=document.getElementById("cartList");
+ el.innerHTML=cart.length?cart.map(i=>`
+  <div class="cart-item">
+   <div><strong>${safe(i.name)}</strong><br><small class="muted">${rupiah(i.price)} × ${i.qty}</small></div>
+   <div class="qty">
+    <button onclick="changeQty('${i.id}',-1)">−</button>
+    <span>${i.qty}</span>
+    <button onclick="changeQty('${i.id}',1)">+</button>
    </div>
-  `;
- }).join("") : '<div class="empty">Keranjang masih kosong.<br>Silakan pilih produk.</div>';
+  </div>
+ `).join(""):'<div class="empty">Belum ada pesanan</div>';
+
+ const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+ document.getElementById("total").textContent=rupiah(total);
+ document.getElementById("checkoutBtn").disabled=!cart.length;
 }
 
 async function checkout(){
- if(!cart.length) return;
+ if(!cart.length||busy)return;
+ busy=true;
+ const btn=document.getElementById("checkoutBtn");
+ btn.disabled=true;
+ btn.textContent="MEMPROSES...";
 
- $("checkout").disabled = true;
+ try{
+  const payload={
+   customer_name:document.getElementById("customer").value.trim()||"Pelanggan",
+   payment_method:document.getElementById("payment").value,
+   items:cart.map(i=>({product_id:i.id,qty:i.qty}))
+  };
 
- const payload = {
-  customer_name:$("customer").value.trim()||"Umum",
-  payment_method:$("payment").value,
-  items:cart.map(x=>({
-   product_id:x.id,
-   quantity:x.qty
-  }))
- };
+  const {data,error}=await db.rpc("checkout_sale",{payload});
+  if(error)throw error;
 
- const {data,error} = await db.rpc("checkout_sale",{payload});
-
- $("checkout").disabled = false;
-
- if(error){
-  toast("Checkout gagal: "+error.message);
-  return;
+  alert("Transaksi berhasil!\nInvoice: "+data.invoice_number+"\nTotal: "+rupiah(data.total));
+  cart=[];
+  document.getElementById("customer").value="";
+  renderCart();
+  await loadProducts();
+  await loadHistory();
+ }catch(e){
+  alert("Transaksi gagal: "+e.message);
+  await loadProducts();
+ }finally{
+  busy=false;
+  btn.disabled=!cart.length;
+  btn.textContent="PROSES PEMBAYARAN";
  }
-
- cart = [];
- $("customer").value = "";
-
- await loadProducts();
- renderCart();
-
- toast("Transaksi berhasil: "+data.invoice_number);
-
- alert(
-  "Pembayaran berhasil!\n"+
-  "No: "+data.invoice_number+"\n"+
-  "Total: "+money(data.total)
- );
 }
 
 async function loadHistory(){
- $("historyPanel").classList.remove("hidden");
-
- const {data,error} = await db
-  .from("transactions")
-  .select("id,invoice_number,customer_name,payment_method,total,created_at,transaction_items(product_name,quantity,line_total)")
-  .order("created_at",{ascending:false})
-  .limit(50);
+ const el=document.getElementById("historyList");
+ const {data,error}=await db.from("transactions")
+  .select("id,invoice_number,customer_name,total,payment_method,created_at")
+  .order("created_at",{ascending:false}).limit(50);
 
  if(error){
-  $("historyContent").textContent = "Gagal memuat: "+error.message;
+  el.innerHTML='<div class="empty">'+safe(error.message)+'</div>';
   return;
  }
 
- $("historyContent").innerHTML = data.length ? `
-  <table>
-   <thead>
-    <tr>
-     <th>Invoice</th>
-     <th>Pelanggan</th>
-     <th>Pembayaran</th>
-     <th>Total</th>
-     <th>Tanggal</th>
-    </tr>
-   </thead>
-   <tbody>
-    ${data.map(t=>`
-     <tr>
-      <td>${escapeHTML(t.invoice_number)}</td>
-      <td>${escapeHTML(t.customer_name)}</td>
-      <td>${escapeHTML(t.payment_method)}</td>
-      <td>${money(t.total)}</td>
-      <td>${new Date(t.created_at).toLocaleString("id-ID")}</td>
-     </tr>
-    `).join("")}
-   </tbody>
-  </table>
- ` : "Belum ada transaksi.";
+ if(!data?.length){
+  el.innerHTML='<div class="empty">Belum ada transaksi</div>';
+  return;
+ }
+
+ el.innerHTML=data.map(t=>`
+  <div class="history-row">
+   <div>
+    <strong>${safe(t.invoice_number)}</strong><br>
+    <small class="muted">${safe(t.customer_name||"Pelanggan")}</small><br>
+    <small class="muted">${new Date(t.created_at).toLocaleString("id-ID")} · ${safe(t.payment_method)}</small>
+   </div>
+   <strong style="color:var(--green)">${rupiah(t.total)}</strong>
+  </div>
+ `).join("");
 }
 
-init();
+function showPage(page,btn){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ document.getElementById(page).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");
+ document.getElementById("pageTitle").textContent=page==="kasir"?"Kasir":"Riwayat Transaksi";
+ if(page==="riwayat")loadHistory();
+}
+
+renderCart();
+checkSession();
 </script>
 </body>
 </html>
